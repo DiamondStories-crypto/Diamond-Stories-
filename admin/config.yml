@@ -1,0 +1,33 @@
+backend:
+  name: github
+  repo: TU_USUARIO/diamond-stories   # <-- cambia TU_USUARIO por tu usuario de GitHub
+  branch: main
+media_folder: img
+public_folder: img
+locale: es
+collections:
+  - name: catalogo
+    label: Diamond Stories
+    files:
+      - name: series
+        label: Series y capítulos
+        file: data/series.json
+        fields:
+          - label: Series
+            name: series
+            widget: list
+            label_singular: serie
+            summary: "{{fields.title}}"
+            fields:
+              - {label: Título, name: title, widget: string}
+              - {label: "Identificador (minúsculas, sin espacios; ej: mi-serie)", name: slug, widget: string}
+              - {label: Portada, name: cover, widget: image, required: false}
+              - {label: Descripción, name: description, widget: text, required: false}
+              - label: Capítulos
+                name: chapters
+                widget: list
+                label_singular: capítulo
+                summary: "Capítulo {{fields.number}}"
+                fields:
+                  - {label: Número del capítulo, name: number, widget: string}
+                  - {label: Tiras en orden (arrastra todas juntas), name: pages, widget: image, multiple: true}
