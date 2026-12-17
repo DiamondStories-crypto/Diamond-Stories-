@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: TU_USUARIO/diamond-stories   # <-- cambia TU_USUARIO por tu usuario de GitHub
+  repo: DiamondStories-crypto/Diamond-Stories-
   branch: main
 media_folder: img
 public_folder: img
