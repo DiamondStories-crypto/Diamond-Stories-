@@ -37,6 +37,7 @@ h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.03em;line-height:1.05;margi
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let data=null;
+const u=p=>{p=String(p||'').trim().replace(/^\/+/,'');if(!p)return '';try{p=decodeURI(p)}catch(e){}return encodeURI(p).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');};
 async function load(){
   try{const r=await fetch('data/series.json?'+Date.now());data=(await r.json()).series||[];}
   catch(e){data=[];}
@@ -53,7 +54,7 @@ function route(){
 function home(){
   document.title='Diamond Stories';
   app.innerHTML=`<main><h1>Nuestras series</h1>`+(data.length?`<div class="grid">${data.map(s=>`
-    <a class="card" href="#/s/${esc(s.slug)}"><div class="cv" style="background-image:url('${esc(s.cover||'')}')"></div><b>${esc(s.title)}</b></a>`).join('')}</div>`
+    <a class="card" href="#/s/${esc(s.slug)}"><div class="cv" style="background-image:url('${esc(u(s.cover))}')"></div><b>${esc(s.title)}</b></a>`).join('')}</div>`
     :`<p class="mute">Aún no hay series publicadas.</p>`)+`</main>`;
 }
 function series(s){
@@ -68,7 +69,7 @@ function reader(s,num){
   document.title=`${s.title} · Capítulo ${num}`;
   const l=(j,t)=>ch[j]?`<a href="#/s/${esc(s.slug)}/${esc(ch[j].number)}">${t}</a>`:`<a class="off">${t}</a>`;
   const nav=`${l(i-1,'← Anterior')}<a href="#/s/${esc(s.slug)}">Capítulos</a>${l(i+1,'Siguiente →')}`;
-  app.innerHTML=`<div class="bar">${nav}</div><div class="strip">${(ch[i].pages||[]).map(p=>`<img loading="lazy" src="${esc(p)}" alt="">`).join('')}</div><div class="nav">${nav}</div>`;
+  app.innerHTML=`<div class="bar">${nav}</div><div class="strip">${(ch[i].pages||[]).map(p=>`<img loading="lazy" src="${esc(u(p))}" alt="">`).join('')}</div><div class="nav">${nav}</div>`;
 }
 addEventListener('hashchange',route);load();
 </script></body></html>
