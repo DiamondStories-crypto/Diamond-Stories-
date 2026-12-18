@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diamond Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1524;--panel:#18213a;--ink:#eaf0fa;--mute:#93a0bd;--gem:#8fd8ff;--rose:#f2a7c3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gem);outline-offset:3px}
+header{display:flex;align-items:center;gap:.7rem;padding:1rem clamp(1rem,4vw,3rem)}
+.gem{width:28px;height:28px;background:linear-gradient(135deg,var(--gem),var(--rose));clip-path:polygon(25% 0,75% 0,100% 35%,50% 100%,0 35%)}
+.brand{font-weight:800;font-size:1.4rem;letter-spacing:-.02em}
+main{max-width:1000px;margin:0 auto;padding:1rem clamp(1rem,4vw,3rem) 4rem}
+h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.03em;line-height:1.05;margin:.5rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1.2rem}
+.card .cv{aspect-ratio:3/4;background:var(--panel) center/cover;border-radius:6px 22px 6px 22px}
+.card b{display:block;margin-top:.5rem;font-weight:600}
+.card:hover .cv{outline:2px solid var(--gem)}
+.mute{color:var(--mute)}
+.chs{display:flex;flex-direction:column;gap:.5rem;margin-top:1.5rem}
+.chs a{background:var(--panel);padding:.8rem 1rem;border-radius:6px 16px 6px 16px}
+.chs a:hover{background:#22305a}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem 1rem;background:rgba(15,21,36,.92)}
+.bar a,.nav a{padding:.5rem .9rem;background:var(--panel);border-radius:6px 14px 6px 14px}
+.bar a.off,.nav a.off{opacity:.35;pointer-events:none}
+.strip{max-width:800px;margin:0 auto}
+.strip img{display:block;width:100%;height:auto}
+.nav{display:flex;justify-content:center;gap:.6rem;padding:2rem 1rem}
+</style></head>
+<body>
+<header><a href="#/" class="gem" aria-label="Inicio"></a><a href="#/" class="brand">Diamond Stories</a></header>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=null;
+const h=x=>encodeURIComponent(x??'');
+const lab=n=>/^\d/.test(String(n).trim())?'Capítulo '+n:n;
+const u=p=>{p=String(p||'').trim().replace(/^\/+/,'');if(!p)return '';try{p=decodeURI(p)}catch(e){}return encodeURI(p).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');};
+async function load(){
+  try{const r=await fetch('data/series.json?'+Date.now());data=(await r.json()).series||[];}
+  catch(e){data=[];}
+  route();
+}
+function route(){
+  const [,k,slug,num]=location.hash.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+  window.scrollTo(0,0);
+  const s=data.find(x=>x.slug===slug);
+  if(k==='s'&&s&&num!==undefined)return reader(s,num);
+  if(k==='s'&&s)return series(s);
+  home();
+}
+function home(){
+  document.title='Diamond Stories';
+  app.innerHTML=`<main><h1>Nuestras series</h1>`+(data.length?`<div class="grid">${data.map(s=>`
+    <a class="card" href="#/s/${h(s.slug)}"><div class="cv" style="background-image:url('${esc(u(s.cover))}')"></div><b>${esc(s.title)}</b></a>`).join('')}</div>`
+    :`<p class="mute">Aún no hay series publicadas.</p>`)+`</main>`;
+}
+function series(s){
+  document.title=s.title+' · Diamond Stories';
+  const ch=s.chapters||[];
+  app.innerHTML=`<main><a class="mute" href="#/">← Todas las series</a><h1>${esc(s.title)}</h1><p class="mute">${esc(s.description)}</p>
+  <div class="chs">${ch.length?ch.map(c=>`<a href="#/s/${h(s.slug)}/${h(c.number)}">${esc(lab(c.number))}</a>`).join(''):'<p class="mute">Todavía no hay capítulos.</p>'}</div></main>`;
+}
+function reader(s,num){
+  const ch=s.chapters||[],i=ch.findIndex(c=>String(c.number)===num);
+  if(i<0)return series(s);
+  document.title=`${s.title} · ${lab(num)}`;
+  const l=(j,t)=>ch[j]?`<a href="#/s/${h(s.slug)}/${h(ch[j].number)}">${t}</a>`:`<a class="off">${t}</a>`;
+  const nav=`${l(i-1,'← Anterior')}<a href="#/s/${h(s.slug)}">Capítulos</a>${l(i+1,'Siguiente →')}`;
+  app.innerHTML=`<div class="bar">${nav}</div><div class="strip">${(ch[i].pages||[]).map(p=>`<img loading="lazy" src="${esc(u(p))}" alt="">`).join('')}</div><div class="nav">${nav}</div>`;
+}
+addEventListener('hashchange',route);load();
+</script></body></html>
